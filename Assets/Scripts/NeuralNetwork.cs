@@ -1,18 +1,62 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.WSA;
 
 public class NeuralNetwork : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+
+    public Layer[] layers;
+
+    //creates the hidden layers and the nodes with them
+    public void createLayers()
     {
-        
+
     }
 
-    // Update is called once per frame
-    void Update()
+    public double[] feetForwardFunction(Layer[] layers, double[] inputs)
     {
-        
+        //populate the input layer 
+        for (int i = 0; i < inputs.Length; i++)
+        {
+            layers[0].Nodes[i].Output = inputs[i];
+        }
+
+        //populate the hidden layers here
+        for (int i = 1; i < layers.Length; i++)
+        {
+            Layer currentLayer = layers[i];
+            Layer previousLayer = layers[i - 1];
+
+            //iterate through the nodes in that current layer 
+            for(int j = 0; j < currentLayer.Nodes.Length; j++)
+            {
+                Node currentNode = currentLayer.Nodes[j];
+
+                //takes the bias in order to not multiple by 0
+                double output = currentNode.Bias;
+                for(int k = 0; k<previousLayer.Nodes.Length; k++)
+                {
+                    //calculates the output of the current node by using the output of the last node then multiplying by the weights going from the last node to the current one
+                    output += previousLayer.Nodes[k].Output * currentNode.Weights[k];
+                    //uses sigmoid function here
+                    currentNode.Output = SigmoidFunction(output);
+                }
+            }
+        }
+        //returns the outputs of the output layer nodes inside a double array 
+        Layer outputLayer = layers[layers.Length - 1];
+        return outputLayer.Nodes.Select(n => n.Output).ToArray();
     }
+
+    public double SigmoidFunction(double input)
+    {
+        //insert sigmoid function then return value 
+        double output = 1/(1+Mathf.Exp((float)-input));
+        return output; 
+    }
+
+
+    //BackPropogation Segment here
 }

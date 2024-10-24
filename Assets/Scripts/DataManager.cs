@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.SymbolStore;
 using System.IO;
+using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UIElements;
 
 public class DataManager : MonoBehaviour
 {
@@ -28,6 +30,9 @@ public class DataManager : MonoBehaviour
 
     //keeps track of which item within the list of inputs is being shown on the grid
     public int shownGridNum = 0;
+
+    //neural network variables here
+    public NeuralNetwork NeuralNet;
 
     // Start is called before the first frame update
     void Start()
@@ -94,11 +99,11 @@ public class DataManager : MonoBehaviour
             grid[i].GetComponentInChildren<TMP_Text>().text = tempGrid[i].ToString();
             if (tempGrid[i] == 0)
             {
-                grid[i].GetComponent<Image>().color = Color.red;
+                grid[i].GetComponent<UnityEngine.UI.Image>().color = Color.red;
             }
             else
             {
-                grid[i].GetComponent<Image>().color = Color.white;
+                grid[i].GetComponent<UnityEngine.UI.Image>().color = Color.white;
             }
         }
     }
@@ -113,6 +118,79 @@ public class DataManager : MonoBehaviour
         else
         {
             shownGridNum = 0;
+        }
+    }
+
+    //save and loading weights for the neural network
+    public void saveWeights(int totalWeights)
+    {
+        string[] lines = new string[totalWeights];
+        string docPath = "Assets/" ;
+
+        using(StreamWriter outputFile = new StreamWriter(Path.Combine(docPath,"WeightSave.txt")))
+        {
+            foreach(Layer n in NeuralNet.layers)
+            {
+                foreach (Node m in n.Nodes)
+                {
+                    foreach(double d in m.Weights)
+                    {
+                        //need to revise to split the array of weights because weights is a double array
+                        outputFile.Write(d + ",");
+                    }
+                }
+                outputFile.Write(Environment.NewLine);
+            }
+        }
+    }
+
+    public void loadWeights(int totalWeights)
+    {
+        string docPath = "Assets/WeightSave.txt";
+        double[] weightLines = new double[totalWeights];
+
+        List<double[]> weights = new List<double[]>();  
+        string document = "";
+        try
+        {
+            var streamReader = new StreamReader(docPath);
+            while ((document = streamReader.ReadLine()) != null)
+            {
+                double[] lines = new double[totalWeights];
+                int cellTracker = 0;
+                //splitting up each number with a comma and then placing them within a temporary array
+                string[] temp = document.Split(",");
+                for (int m = 0; m < temp.Length-1; m++)
+                {
+                    //inserts each individual number from one line into the container which will house the numbers 
+                    lines[m] = Double.Parse(temp[m]);
+                    Debug.Log(lines[m].ToString());
+                    cellTracker++;
+
+                }
+                weights.Add(lines);
+                //NeuralNet.layers[cellTracker].Nodes[m].Weights = lines;
+            }
+        }
+        catch
+        {
+            Debug.Log("Could not read in the weights from the text file. ");
+        }
+
+        int nodeCounter = 0;
+        //insert the weights into the neural net 
+        foreach(Layer n in NeuralNet.layers)
+        {
+            int counter = 0;
+            foreach(Node m in n.Nodes)
+            {
+                for(int i = 0; m.Weights.Length > 0; i++)
+                {
+                    m.Weights[i] = weights[nodeCounter].ElementAt(counter);
+                    counter++;
+                }
+                nodeCounter++;
+            }
         }
     }
 }
