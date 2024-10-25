@@ -17,7 +17,7 @@ public class DataManager : MonoBehaviour
 
 
     //inputs from the text file organized as int arrays 
-    [SerializeField] public List<int[]> inputs = new List<int[]>();
+    [SerializeField] public List<double[]> inputs = new List<double[]>();
     
     [SerializeField] public List<GameObject> grid = new List<GameObject>();
 
@@ -39,6 +39,17 @@ public class DataManager : MonoBehaviour
     {
         readDataSet(testFiles);
         showGrid();
+
+        //makes a neural net with 3 total layers, one hidden layer with 24 nodes
+        NeuralNet = new NeuralNetwork(new int[] { 64, 24, 10 });
+
+        for(int epoch = 1; epoch<5; epoch++)
+        {
+            for(int i = 0; i<inputs.Count; i++)
+            {
+                NeuralNet.feetForwardFunction(NeuralNet.layers, inputs[i]);
+            }
+        }
     }
 
     // Update is called once per frame
@@ -46,6 +57,8 @@ public class DataManager : MonoBehaviour
     {
         
     }
+
+    //insert the neural net functions here to create neural net and let it run 
 
     public void readDataSet(string fileLocation)
     {
@@ -57,8 +70,8 @@ public class DataManager : MonoBehaviour
 
             while((document = streamReader.ReadLine()) != null)
             {
-                int[] lines = new int[64];
-                int[] tempContainer = new int[64];
+                double[] lines = new double[64];
+                double[] tempContainer = new double[64];
                 int cellTracker = 0;
                 //splitting up each number with a comma and then placing them within a temporary array
                 string[] temp = document.Split(",");
@@ -69,18 +82,18 @@ public class DataManager : MonoBehaviour
                     {
                         int tempSol = Int32.Parse(document.Substring(document.Length-1));
                         solutions.Add(tempSol);
-                        Debug.Log("Solution record: " + tempSol);
+                        //Debug.Log("Solution record: " + tempSol);
                     }
                     //inserts each individual number from one line into the container which will house the numbers 
-                    lines[m] = Int32.Parse(temp[m]);
+                    lines[m] = double.Parse(temp[m]);
                     tempContainer[cellTracker] = lines[m];
-                    Debug.Log(lines[m].ToString());
+                    //Debug.Log(lines[m].ToString());
                     cellTracker++;
 
                 }
 
                 inputs.Add(tempContainer);
-                Debug.Log(document);
+                //Debug.Log(document);
             }
 
         }
@@ -92,9 +105,10 @@ public class DataManager : MonoBehaviour
 
     }
 
+    //changes rid color and number based on the current int array shown from the inputs list
     public void showGrid()
     {
-        int[] tempGrid = inputs[shownGridNum];   
+        double[] tempGrid = inputs[shownGridNum];   
         for (int i = 0; i < grid.Count; i++) {
             grid[i].GetComponentInChildren<TMP_Text>().text = tempGrid[i].ToString();
             if (tempGrid[i] == 0)
@@ -108,7 +122,7 @@ public class DataManager : MonoBehaviour
         }
     }
 
-
+    //cycles through the grid for visuals 
     public void nextGrid()
     {
         if (shownGridNum < grid.Count)

@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.WSA;
 
-public class NeuralNetwork : MonoBehaviour
+public class NeuralNetwork 
 {
 
     public Layer[] layers;
@@ -21,12 +21,6 @@ public class NeuralNetwork : MonoBehaviour
             //takes in current layer data and the last one in order to make the new layer that connects 
             layers[i] = new Layer(layerData[i], layerData[i-1]);
         }
-    }
-
-    //creates the hidden layers and the nodes with them
-    public void createLayers()
-    {
-
     }
 
     public double[] feetForwardFunction(Layer[] layers, double[] inputs)
