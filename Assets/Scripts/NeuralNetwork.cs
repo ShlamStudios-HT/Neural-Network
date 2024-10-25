@@ -9,6 +9,20 @@ public class NeuralNetwork : MonoBehaviour
 
     public Layer[] layers;
 
+    public NeuralNetwork(int[] layerData)
+    {
+        layers = new Layer[layerData.Length];
+        //input layer 
+        layers[0] = new Layer(layerData[0], 0);
+
+        //creates the rest of the layers from the first hidden layer to the output
+        for(int i = 1; i < layerData.Length; i++)
+        {
+            //takes in current layer data and the last one in order to make the new layer that connects 
+            layers[i] = new Layer(layerData[i], layerData[i-1]);
+        }
+    }
+
     //creates the hidden layers and the nodes with them
     public void createLayers()
     {

@@ -11,6 +11,33 @@ public class Node : MonoBehaviour
     public double Input { get; set; }
 
 
+    public Node()
+    {
+
+    }
+
+    //node constructor for nodes not in the first layer
+    //previousLayerNodeNum = the amount of nodes in the previous layer
+    public Node(int previousLayerNodeNum)
+    {
+        if(previousLayerNodeNum > 0)
+        {
+            Weights = new double[previousLayerNodeNum];
+            for(int i = 0; i < Weights.Length; i++)
+            {
+                Weights[i] = initializeRandom() / Math.Sqrt(previousLayerNodeNum);
+            }
+            Bias = initializeRandom()/Math.Sqrt(previousLayerNodeNum);
+        }
+    }
+
+    //randomizes weights for the first initiation
+    public double initializeRandom()
+    {
+        System.Random random = new System.Random();
+        double num1 = 1 - random.NextDouble();
+        return num1;
+    }
 
 
 }
