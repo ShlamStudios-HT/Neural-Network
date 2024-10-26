@@ -23,6 +23,7 @@ public class DataManager : MonoBehaviour
 
     //list of the solutions so that it can be compared later 
     public List<int> solutions = new List<int>();
+    public List<double> expectedOutputs = new List<double>(); //a list of what the expected nodes should be using the solutions
 
     //names of the text files
     public string testFiles = "Assets/Optdigits_test.txt";
@@ -34,28 +35,26 @@ public class DataManager : MonoBehaviour
     //neural network variables here
     public NeuralNetwork NeuralNet;
 
+
+    //shown variables for GUI
+    public TextMeshProUGUI tmPro;
+    public double accuratePercentage = 0;
+
     // Start is called before the first frame update
     void Start()
     {
         readDataSet(testFiles);
         showGrid();
+        expectedValueArr();
 
-        //makes a neural net with 3 total layers, one hidden layer with 24 nodes
-        NeuralNet = new NeuralNetwork(new int[] { 64, 24, 10 });
-
-        for(int epoch = 1; epoch<5; epoch++)
-        {
-            for(int i = 0; i<inputs.Count; i++)
-            {
-                NeuralNet.feetForwardFunction(NeuralNet.layers, inputs[i]);
-            }
-        }
+        startNeuralNetwork();
+        saveWeights(15360);
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        updatePercentage();
     }
 
     //insert the neural net functions here to create neural net and let it run 
@@ -135,6 +134,10 @@ public class DataManager : MonoBehaviour
         }
     }
 
+    public void updatePercentage()
+    {
+        tmPro.text = accuratePercentage + "%";
+    }
     //save and loading weights for the neural network
     public void saveWeights(int totalWeights)
     {
@@ -143,6 +146,8 @@ public class DataManager : MonoBehaviour
 
         using(StreamWriter outputFile = new StreamWriter(Path.Combine(docPath,"WeightSave.txt")))
         {
+            outputFile.Write(accuratePercentage);
+            outputFile.WriteLine();
             foreach(Layer n in NeuralNet.layers)
             {
                 foreach (Node m in n.Nodes)
@@ -152,6 +157,7 @@ public class DataManager : MonoBehaviour
                         //need to revise to split the array of weights because weights is a double array
                         outputFile.Write(d + ",");
                     }
+                    outputFile.WriteLine();
                 }
                 outputFile.Write(Environment.NewLine);
             }
@@ -205,6 +211,63 @@ public class DataManager : MonoBehaviour
                 }
                 nodeCounter++;
             }
+        }
+    }
+
+    //takes from solutions to create a list of arrays for expected values to later be used for the backpropogation
+    public void expectedValueArr()
+    {
+        for(int i = 0; i<solutions.Count; i++)
+        {
+            double[] expectedOutputArr = new double[10];
+            for(int j = 0; j<10; j++)
+            {
+                if (solutions[i] == j)
+                {
+                    expectedOutputArr[j] = 1;
+                }
+                else
+                {
+                    expectedOutputArr[j] = 0;
+                }
+            }
+        }
+    }
+
+    public void startNeuralNetwork()
+    {
+        double[] computerResults = new double[1];
+        double[] computerAnswers = new double[inputs.Count];
+        //makes a neural net with 3 total layers, one hidden layer with 24 nodes
+        NeuralNet = new NeuralNetwork(new int[] { 64, 24, 10 });
+
+        for (int epoch = 1; epoch < 5; epoch++)
+        {
+            for (int i = 0; i < inputs.Count; i++)
+            {
+                double biggestVoice = 0;
+                computerResults = NeuralNet.feetForwardFunction(NeuralNet.layers, inputs[i]);
+                for(int j = 0; j< computerResults.Length; j++)
+                {
+                    if(computerResults[j] > biggestVoice)
+                    {
+                        biggestVoice = computerResults[j];
+                        computerAnswers[i] = j;
+                    }
+                }    
+            }
+            double correctRatio = 0;
+            for (int i = 0; i < computerResults.Length; i++)
+            {
+                if (computerAnswers[i] == solutions[i])
+                {
+                    correctRatio++;
+                }
+                Debug.Log(computerAnswers[i]);
+            }
+            accuratePercentage = 100 * (correctRatio / computerResults.Length);
+            Debug.Log("Correct percentage: " + accuratePercentage);
+
         }
     }
 }

@@ -65,6 +65,25 @@ public class NeuralNetwork
         return output; 
     }
 
+    //Hidden layer functions 
+
 
     //BackPropogation Segment here
+    //insert the array of inputs, the expected output arr, and the learnRate (solutionSize should be 10 but in the case it is not)
+    public void backPropogate(double[] inputs, double[] expectedOutput, double learnRate, int solutionSize)
+    {
+        double[] feetForwardOutput = feetForwardFunction(layers, inputs);
+
+        //this is the delta that gets found when subtracting the expected value from the value recieved 
+        double[] aiErrors = new double[solutionSize];
+        //calculates new weights for the output layer nodes
+        for(int i = 0; i < aiErrors.Length; i++)
+        {
+            aiErrors[i] = expectedOutput[i] - feetForwardOutput[i];
+        }
+
+        //calcuating new weights for hidden layers
+
+        //updates the weights for all nodes
+    }
 }

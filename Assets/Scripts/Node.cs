@@ -22,7 +22,7 @@ public class Node
             for(int i = 0; i < Weights.Length; i++)
             {
                 Weights[i] = initializeRandom() / Math.Sqrt(previousLayerNodeNum);
-                Debug.Log("Weights: "+Weights[i]);
+                //Debug.Log("Weights: "+Weights[i]);
             }
             Bias = 1;
             //Bias = initializeRandom()/Math.Sqrt(previousLayerNodeNum);
