@@ -29,6 +29,8 @@ public class DataManager : MonoBehaviour
     public string testFiles = "Assets/Optdigits_test.txt";
     public string trainFiles = "Assets/Optdigits_train.txt";
 
+    public string weightSaveFileName = "WeightSaveFile.txt";
+
     //keeps track of which item within the list of inputs is being shown on the grid
     public int shownGridNum = 0;
 
@@ -144,7 +146,7 @@ public class DataManager : MonoBehaviour
         string[] lines = new string[totalWeights];
         string docPath = "Assets/" ;
 
-        using(StreamWriter outputFile = new StreamWriter(Path.Combine(docPath,"WeightSave.txt")))
+        using(StreamWriter outputFile = new StreamWriter(Path.Combine(docPath,weightSaveFileName)))
         {
             outputFile.Write(accuratePercentage);
             outputFile.WriteLine();
@@ -157,7 +159,7 @@ public class DataManager : MonoBehaviour
                         //need to revise to split the array of weights because weights is a double array
                         outputFile.Write(d + ",");
                     }
-                    outputFile.WriteLine();
+                    //outputFile.WriteLine(",");
                 }
                 outputFile.Write(Environment.NewLine);
             }
@@ -166,7 +168,7 @@ public class DataManager : MonoBehaviour
 
     public void loadWeights(int totalWeights)
     {
-        string docPath = "Assets/WeightSave.txt";
+        string docPath = "Assets/"+weightSaveFileName;
         double[] weightLines = new double[totalWeights];
 
         List<double[]> weights = new List<double[]>();  
@@ -174,6 +176,9 @@ public class DataManager : MonoBehaviour
         try
         {
             var streamReader = new StreamReader(docPath);
+            //first line that is read is the accuracy percentage 
+            accuratePercentage = Int32.Parse(streamReader.ReadLine()); 
+
             while ((document = streamReader.ReadLine()) != null)
             {
                 double[] lines = new double[totalWeights];
@@ -189,7 +194,6 @@ public class DataManager : MonoBehaviour
 
                 }
                 weights.Add(lines);
-                //NeuralNet.layers[cellTracker].Nodes[m].Weights = lines;
             }
         }
         catch
@@ -198,10 +202,10 @@ public class DataManager : MonoBehaviour
         }
 
         int nodeCounter = 0;
+        int counter = 0;
         //insert the weights into the neural net 
-        foreach(Layer n in NeuralNet.layers)
+        foreach (Layer n in NeuralNet.layers)
         {
-            int counter = 0;
             foreach(Node m in n.Nodes)
             {
                 for(int i = 0; m.Weights.Length > 0; i++)
