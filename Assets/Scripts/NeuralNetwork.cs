@@ -65,8 +65,12 @@ public class NeuralNetwork
         return output; 
     }
 
-    //Hidden layer functions 
-
+    //derivative of sigmoid
+    public double SigmoidDerivativeFunction(double input)
+    {
+        double output = input * (1 - input);
+        return output;
+    }
 
     //BackPropogation Segment here
     //insert the array of inputs, the expected output arr, and the learnRate (solutionSize should be 10 but in the case it is not)
@@ -82,8 +86,27 @@ public class NeuralNetwork
             aiErrors[i] = expectedOutput[i] - feetForwardOutput[i];
         }
 
-        //calcuating new weights for hidden layers
+        //calculate weights for the hidden layers
+
 
         //updates the weights for all nodes
+        //update weights of output layer first
+        for(int j = layers.Length-1; j > 0; j-- )
+        {
+            Layer currentLayer = layers[j];
+            for(int k = 0; k<currentLayer.Nodes.Length; k++)
+            {
+                Node currentNode = currentLayer.Nodes[k];
+                for(int l = 0; l < currentNode.Weights.Length; l++)
+                {
+                    //currentNode.Weights[l] += learnRate * aiErrors[k]*
+                }
+            }
+        }
+    }
+
+    public void calculateHiddenLayerWeights(double[] errorFix)
+    {
+
     }
 }
