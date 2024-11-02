@@ -76,37 +76,81 @@ public class NeuralNetwork
     //insert the array of inputs, the expected output arr, and the learnRate (solutionSize should be 10 but in the case it is not)
     public void backPropogate(double[] inputs, double[] expectedOutput, double learnRate, int solutionSize)
     {
-        double[] feetForwardOutput = feetForwardFunction(layers, inputs);
 
         //this is the delta that gets found when subtracting the expected value from the value recieved 
         double[] aiErrors = new double[solutionSize];
         //calculates new weights for the output layer nodes
         for(int i = 0; i < aiErrors.Length; i++)
         {
-            aiErrors[i] = expectedOutput[i] - feetForwardOutput[i];
+            aiErrors[i] = expectedOutput[i] - inputs[i];
         }
 
-        //calculate weights for the hidden layers
+        //calculate hidden layer errors 
+        int hiddenSize = layers[1].Nodes.Length;
+        double[] hiddenErrors = new double[hiddenSize];
+        calculateHiddenLayerOutputs(layers[1],hiddenErrors);
+        for(int i = 0; i < hiddenErrors.Length; i++)
+        {
+            for (int j = 0; j < aiErrors.Length; j++)
+            {
+                double temp = hiddenErrors[i];
+                hiddenErrors[i] = aiErrors[j] * temp;
+                //Debug.Log("Hidden errors: " + hiddenErrors[i]);
+            }
+        }
 
+        //calculate weights for the output layers
+        updateWeights(2, aiErrors, learnRate);
+
+
+        //for (int i = 0; i<aiErrors.Length; i++)
+        //{
+        //    for(int k = 0; k < layers[2].Nodes.Length; k++)
+        //    {
+        //        double tempWeight = layers[2].Nodes[k].Weights[i];
+        //        layers[2].Nodes[k].Weights[i] = SigmoidDerivativeFunction(tempWeight) * aiErrors[i] * learnRate;
+        //    }
+        //}
 
         //updates the weights for all nodes
-        //update weights of output layer first
-        for(int j = layers.Length-1; j > 0; j-- )
+        //update weights of input layer
+        updateWeights(1, hiddenErrors, learnRate);
+
+
+        //for (int i = 0; i < hiddenErrors.Length; i++)
+        //{
+        //    for(int j = 0; j < layers[1].Nodes.Length; j++)
+        //    {
+        //        double temp = layers[1].Nodes[j].Weights[i];
+        //        layers[1].Nodes[j].Weights[i] = SigmoidDerivativeFunction(temp) * hiddenErrors[i]*learnRate;
+        //    }
+        //}
+        //starting with the output layer and going backwards
+        
+    }
+
+    public void updateWeights(int layer, double[] errorArr, double learnRate)
+    {
+        
+        for(int i = 0; i<errorArr.Length; i++)
         {
-            Layer currentLayer = layers[j];
-            for(int k = 0; k<currentLayer.Nodes.Length; k++)
+            for(int j = 0; j < layers[layer].Nodes.Length; j++)
             {
-                Node currentNode = currentLayer.Nodes[k];
-                for(int l = 0; l < currentNode.Weights.Length; l++)
-                {
-                    //currentNode.Weights[l] += learnRate * aiErrors[k]*
-                }
+                double temp = layers[layer].Nodes[j].Weights[i];
+                layers[layer].Nodes[j].Weights[i] += errorArr[i] * learnRate  * temp * SigmoidDerivativeFunction(layers[layer].Nodes[j].Output);
             }
         }
     }
 
-    public void calculateHiddenLayerWeights(double[] errorFix)
+    public void calculateHiddenLayerOutputs(Layer currentLayer, double[] arr)
     {
+        int i = 0;
+        for (int j = 0; j < currentLayer.Nodes.Length; j++)
+        {
+            Node currentNode = currentLayer.Nodes[j];
 
+            arr[i] = currentNode.Output;
+            i++;
+        }
     }
 }

@@ -45,12 +45,15 @@ public class DataManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        readDataSet(testFiles);
+        //makes a neural net with 3 total layers, one hidden layer with 34 nodes
+        NeuralNet = new NeuralNetwork(new int[] { 64, 32, 10 });
+
+        readDataSet(trainFiles);
         showGrid();
         expectedValueArr();
 
         startNeuralNetwork();
-        saveWeights(15360);
+        //saveWeights(15360);
     }
 
     // Update is called once per frame
@@ -201,7 +204,7 @@ public class DataManager : MonoBehaviour
             Debug.Log("Could not read in the weights from the text file. ");
         }
 
-        int nodeCounter = 0;
+        int nodeCounter = 1;
         int counter = 0;
         //insert the weights into the neural net 
         foreach (Layer n in NeuralNet.layers)
@@ -242,8 +245,6 @@ public class DataManager : MonoBehaviour
     {
         double[] computerResults = new double[1];
         double[] computerAnswers = new double[inputs.Count];
-        //makes a neural net with 3 total layers, one hidden layer with 24 nodes
-        NeuralNet = new NeuralNetwork(new int[] { 64, 24, 10 });
 
         for (int epoch = 1; epoch < 5; epoch++)
         {
@@ -251,6 +252,8 @@ public class DataManager : MonoBehaviour
             {
                 double biggestVoice = 0;
                 computerResults = NeuralNet.feetForwardFunction(NeuralNet.layers, inputs[i]);
+                double[] temp = expectedResults(solutions[i]);
+                //assigns what the AI thinks the digit is based on the loudest node
                 for(int j = 0; j< computerResults.Length; j++)
                 {
                     if(computerResults[j] > biggestVoice)
@@ -258,7 +261,8 @@ public class DataManager : MonoBehaviour
                         biggestVoice = computerResults[j];
                         computerAnswers[i] = j;
                     }
-                }    
+                }
+                NeuralNet.backPropogate(computerResults, temp, 0.1f, 10);
             }
             double correctRatio = 0;
             for (int i = 0; i < computerResults.Length; i++)
@@ -267,11 +271,55 @@ public class DataManager : MonoBehaviour
                 {
                     correctRatio++;
                 }
-                Debug.Log(computerAnswers[i]);
+                //Debug.Log(computerAnswers[i]);
             }
             accuratePercentage = 100 * (correctRatio / computerResults.Length);
-            Debug.Log("Correct percentage: " + accuratePercentage);
+            //Debug.Log("Correct percentage: " + accuratePercentage);
 
         }
+    }
+
+    public double[] expectedResults(double num)
+    {
+        int size = Int32.Parse(num.ToString());
+        double[] output = new double[10];
+        for(int i = 0; i < 10; i++)
+        {
+            if(i == num)
+            {
+                output[i] = 1;
+            }
+            else
+            {
+                output[i] = 0;
+            }
+        }
+        return output;
+    }
+
+    public void ResetLists()
+    {
+        inputs = new List<double[]>();
+        solutions = new List<int>();
+        expectedOutputs = new List<double>();
+    }
+    public void trainNeuralNet()
+    {
+        ResetLists();
+        readDataSet(trainFiles);
+        showGrid();
+        expectedValueArr();
+
+        startNeuralNetwork();
+    }
+
+    public void testNeuralNet()
+    {
+        ResetLists();
+        readDataSet(testFiles);
+        showGrid();
+        expectedValueArr();
+
+        startNeuralNetwork();
     }
 }
